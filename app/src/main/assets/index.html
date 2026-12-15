@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b35">
+<meta name="description" content="مدیریت پروژه ساختمانی کارن">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>کارن | مدیریت پروژه</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#172b27;--muted:#71817b;--green:#176b55;--dark:#173b35;--line:#e4ebe7;--red:#b83c3c;--gold:#d99b35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;font-size:14px}
+header{background:linear-gradient(135deg,#173b35,#23765e);color:white;padding:20px 16px 24px;border-radius:0 0 22px 22px}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:20px;margin:0 0 6px}header p{margin:0;color:#d9e9e2;font-size:12px}.badge{background:#ffffff20;padding:7px 10px;border-radius:20px;font-size:11px}
+main{max-width:850px;margin:auto;padding:14px 12px 90px}.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-10px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 3px 14px #163b3510}
+.metric small{color:var(--muted)}.metric strong{display:block;font-size:20px;margin-top:8px;color:var(--dark)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:16px 0}
+nav button,.actions button{border:1px solid var(--line);background:white;color:var(--dark);border-radius:12px;padding:11px 5px;font:inherit;font-size:12px}
+nav button.active,.primary{background:var(--green)!important;color:white!important;border-color:var(--green)!important}
+section.page{display:none}section.page.active{display:block}.section-title{font-size:16px;margin:8px 2px 12px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--muted)}input,select,textarea{width:100%;padding:12px;border:1px solid #dce5df;border-radius:10px;margin-top:6px;background:#fff;font:inherit;color:var(--ink);min-width:0}
+textarea{min-height:75px;resize:vertical}.full{grid-column:1/-1}button{cursor:pointer}.submit{grid-column:1/-1;border:0;border-radius:11px;padding:13px;background:var(--green);color:#fff;font:inherit;font-weight:bold}
+.list{display:grid;gap:8px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fff}.row b{font-size:13px}.row small{display:block;color:var(--muted);margin-top:4px}.row .amount{white-space:nowrap;font-weight:bold;color:var(--dark)}.empty{color:var(--muted);text-align:center;padding:22px;background:white;border-radius:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.actions button{padding:10px 12px}.danger{color:var(--red)!important}.hint{font-size:11px;color:var(--muted);line-height:1.9;margin:10px 2px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#ffffffee;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:9px max(12px,env(safe-area-inset-left)) calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
+.bottom span{font-size:11px;color:var(--muted)}
+@media(min-width:650px){.summary{grid-template-columns:repeat(4,1fr)}nav{grid-template-columns:repeat(8,1fr)}}
+@media(max-width:420px){form{grid-template-columns:1fr}.full,.submit{grid-column:auto}nav button{font-size:10px;padding:10px 2px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>کارن | مدیریت پروژه</h1><p>مدیریت کارگاه کافه‌رستوران کارن · اصفهان</p></div><span class="badge">نسخه آزمایشی</span></div></header>
+<main>
+<div class="summary">
+ <div class="card metric"><small>کل هزینه‌های ثبت‌شده</small><strong id="totalCost">۰ تومان</strong></div>
+ <div class="card metric"><small>هزینه امروز</small><strong id="todayCost">۰ تومان</strong></div>
+ <div class="card metric"><small>کارگران ثبت‌شده</small><strong id="workersCount">۰ نفر</strong></div>
+ <div class="card metric"><small>اقلام مصالح</small><strong id="materialsCount">۰ قلم</strong></div>
+</div>
+<nav id="nav">
+<button class="active" data-page="dashboard">داشبورد</button><button data-page="daily">گزارش روزانه</button><button data-page="workers">کارگران</button><button data-page="contractors">پیمانکاران</button><button data-page="materials">مصالح</button><button data-page="expenses">هزینه‌ها</button><button data-page="equipment">تجهیزات</button><button data-page="reports">گزارش‌ها</button>
+</nav>
+
+<section id="dashboard" class="page active">
+<h2 class="section-title">خلاصه وضعیت پروژه</h2>
+<div class="panel"><b>به کارن خوش آمدید</b><p class="hint">اطلاعات را در بخش‌های مربوط ثبت کنید. جمع هزینه‌ها و خلاصه وضعیت به‌صورت خودکار به‌روزرسانی می‌شود.</p><div id="recent" class="list"></div></div>
+</section>
+
+<section id="daily" class="page">
+<h2 class="section-title">ثبت گزارش روزانه</h2>
+<form id="dailyForm">
+<label>تاریخ<input name="date" type="date" required></label><label>تعداد کارگران حاضر<input name="workers" type="number" min="0" value="0"></label>
+<label>تعداد پیمانکاران فعال<input name="contractors" type="number" min="0" value="0"></label><label>وضعیت پیشرفت کار<input name="progress" placeholder="مثلاً اجرای سقف"></label>
+<label class="full">شرح کارهای انجام‌شده<textarea name="note"></textarea></label><button class="submit">ذخیره گزارش روزانه</button>
+</form><div id="dailyList" class="list"></div>
+</section>
+
+<section id="workers" class="page">
+<h2 class="section-title">کارگران و حضور و غیاب</h2>
+<form id="workerForm"><label>نام کارگر<input name="name" required></label><label>تخصص<input name="job" placeholder="مثلاً بنا، برق‌کار"></label><label>دستمزد روزانه (تومان)<input name="wage" type="number" min="0"></label><label>وضعیت امروز<select name="status"><option>حاضر</option><option>غایب</option><option>مرخصی</option></select></label><button class="submit">ثبت کارگر</button></form>
+<div id="workerList" class="list"></div>
+</section>
+
+<section id="contractors" class="page">
+<h2 class="section-title">پیمانکاران و پرداختی‌ها</h2>
+<form id="contractorForm"><label>نام پیمانکار<input name="name" required></label><label>نوع فعالیت<input name="job" placeholder="مثلاً برق‌کاری"></label><label>مبلغ قرارداد (تومان)<input name="contract" type="number" min="0"></label><label>مبلغ پرداختی (تومان)<input name="paid" type="number" min="0"></label><label class="full">توضیحات<input name="note"></label><button class="submit">ثبت پیمانکار</button></form>
+<div id="contractorList" class="list"></div>
+</section>
+
+<section id="materials" class="page">
+<h2 class="section-title">ورود و خروج مصالح</h2>
+<form id="materialForm"><label>نام مصالح<input name="name" required placeholder="مثلاً سیمان"></label><label>واحد<input name="unit" placeholder="کیسه، کیلو، عدد"></label><label>نوع عملیات<select name="kind"><option value="in">ورود / خرید</option><option value="out">خروج / مصرف</option></select></label><label>مقدار<input name="qty" type="number" min="0.01" step="any" required></label><label>مبلغ کل (تومان)<input name="amount" type="number" min="0"></label><label>تاریخ<input name="date" type="date" required></label><button class="submit">ثبت گردش مصالح</button></form>
+<div id="materialList" class="list"></div>
+</section>
+
+<section id="expenses" class="page">
+<h2 class="section-title">ثبت تمام هزینه‌ها</h2>
+<form id="expenseForm"><label>عنوان هزینه<input name="title" required placeholder="مثلاً غذای کارگران"></label><label>دسته‌بندی<select name="category"><option>برق</option><option>گاز</option><option>آب</option><option>غذای کارگران</option><option>دستمزد</option><option>پرداخت پیمانکار</option><option>خرید مصالح</option><option>حمل‌ونقل</option><option>تعمیرات</option><option>متفرقه</option></select></label><label>مبلغ (تومان)<input name="amount" type="number" min="0" required></label><label>تاریخ<input name="date" type="date" required></label><label class="full">توضیحات<textarea name="note"></textarea></label><button class="submit">ثبت هزینه</button></form>
+<div id="expenseList" class="list"></div>
+</section>
+
+<section id="equipment" class="page">
+<h2 class="section-title">خرید و اجاره تجهیزات</h2>
+<form id="equipmentForm"><label>نام دستگاه / وسیله<input name="name" required></label><label>نوع عملیات<select name="kind"><option>اجاره</option><option>خرید</option></select></label><label>مبلغ (تومان)<input name="amount" type="number" min="0" required></label><label>تاریخ شروع / خرید<input name="date" type="date" required></label><label>مدت اجاره (روز، در صورت اجاره)<input name="days" type="number" min="0"></label><label>نام فروشنده / اجاره‌دهنده<input name="vendor"></label><label class="full">توضیحات<textarea name="note"></textarea></label><button class="submit">ثبت تجهیزات</button></form>
+<div id="equipmentList" class="list"></div>
+</section>
+
+<section id="reports" class="page">
+<h2 class="section-title">گزارش‌ها و پشتیبان‌گیری</h2>
+<div class="panel"><b>جمع هزینه به تفکیک دسته</b><div id="categoryReport" class="list" style="margin-top:10px"></div></div>
+<div class="actions"><button class="primary" id="backup">دانلود پشتیبان اطلاعات (JSON)</button><button id="csv">خروجی هزینه‌ها (CSV)</button><button id="restoreBtn">بازیابی پشتیبان</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div>
+<p class="hint">اطلاعات این نسخه فقط در همین مرورگر و همین دستگاه ذخیره می‌شود. با پاک کردن داده‌های مرورگر ممکن است اطلاعات از بین برود؛ مرتب پشتیبان بگیرید.</p>
+</section>
+</main>
+<div class="bottom"><span>کارن · اطلاعات روی همین دستگاه ذخیره می‌شود</span></div>
+<script>
+const KEY='karen_project_v1';
+const empty={daily:[],workers:[],contractors:[],materials:[],expenses:[],equipment:[]};
+let db=load();
+function load(){try{return {...empty,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return structuredClone(empty)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+const fmt=n=>Number(n||0).toLocaleString('fa-IR')+' تومان';
+const today=()=>new Date().toISOString().slice(0,10);
+function val(f,n){return f.elements[n].value}
+function add(formId,key,mapper){const f=document.getElementById(formId);f.addEventListener('submit',e=>{e.preventDefault();const obj=mapper(f);db[key].unshift({id:Date.now(),...obj});f.reset();if(f.elements.date)f.elements.date.value=today();save();alert('اطلاعات ثبت شد.');});if(f.elements.date)f.elements.date.value=today()}
+add('dailyForm','daily',f=>({date:val(f,'date'),workers:+val(f,'workers'),contractors:+val(f,'contractors'),progress:val(f,'progress'),note:val(f,'note')}));
+add('workerForm','workers',f=>({name:val(f,'name'),job:val(f,'job'),wage:+val(f,'wage'),status:val(f,'status'),date:today()}));
+add('contractorForm','contractors',f=>({name:val(f,'name'),job:val(f,'job'),contract:+val(f,'contract'),paid:+val(f,'paid'),note:val(f,'note')}));
+add('materialForm','materials',f=>({name:val(f,'name'),unit:val(f,'unit'),kind:val(f,'kind'),qty:+val(f,'qty'),amount:+val(f,'amount'),date:val(f,'date')}));
+add('expenseForm','expenses',f=>({title:val(f,'title'),category:val(f,'category'),amount:+val(f,'amount'),date:val(f,'date'),note:val(f,'note')}));
+add('equipmentForm','equipment',f=>({name:val(f,'name'),kind:val(f,'kind'),amount:+val(f,'amount'),date:val(f,'date'),days:+val(f,'days'),vendor:val(f,'vendor'),note:val(f,'note')}));
+function item(title,sub,amount,del){return `<div class="row"><div><b>${esc(title)}</b><small>${esc(sub||'')}</small></div><span class="amount">${amount!==undefined?fmt(amount):''}</span>${del?`<button class="danger" onclick="removeItem('${del[0]}',${del[1]})">حذف</button>`:''}</div>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function list(id,arr,fn){document.getElementById(id).innerHTML=arr.length?arr.map(fn).join(''):'<div class="empty">هنوز اطلاعاتی ثبت نشده است.</div>'}
+function removeItem(k,id){if(confirm('این مورد حذف شود؟')){db[k]=db[k].filter(x=>x.id!==id);save()}}
+window.removeItem=removeItem;
+function render(){
+ const total=db.expenses.reduce((s,x)=>s+x.amount,0)+db.equipment.reduce((s,x)=>s+x.amount,0)+db.materials.filter(x=>x.kind==='in').reduce((s,x)=>s+x.amount,0)+db.contractors.reduce((s,x)=>s+x.paid,0);
+ const td=db.expenses.filter(x=>x.date===today()).reduce((s,x)=>s+x.amount,0)+db.equipment.filter(x=>x.date===today()).reduce((s,x)=>s+x.amount,0);
+ document.getElementById('totalCost').textContent=fmt(total);document.getElementById('todayCost').textContent=fmt(td);
+ document.getElementById('workersCount').textContent=db.workers.length.toLocaleString('fa-IR')+' نفر';
+ document.getElementById('materialsCount').textContent=new Set(db.materials.map(x=>x.name)).size.toLocaleString('fa-IR')+' قلم';
+ list('dailyList',db.daily,x=>item('گزارش '+x.date,`${x.workers} کارگر · ${x.contractors} پیمانکار · ${x.progress} ${x.note}`,undefined,['daily',x.id]));
+ list('workerList',db.workers,x=>item(x.name,`${x.job} · ${x.status} · دستمزد روزانه ${fmt(x.wage)}`,undefined,['workers',x.id]));
+ list('contractorList',db.contractors,x=>item(x.name,`${x.job} · قرارداد ${fmt(x.contract)} · پرداختی ${fmt(x.paid)} · مانده ${fmt(Math.max(0,x.contract-x.paid))}`,undefined,['contractors',x.id]));
+ const stocks={};db.materials.forEach(x=>{stocks[x.name]=stocks[x.name]||{qty:0,unit:x.unit};stocks[x.name].qty+=(x.kind==='in'?x.qty:-x.qty)});
+ list('materialList',Object.entries(stocks),([name,x])=>item(name,`موجودی: ${x.qty} ${x.unit}`,undefined));
+ list('expenseList',db.expenses,x=>item(x.title,`${x.category} · ${x.date} · ${x.note}`,x.amount,['expenses',x.id]));
+ list('equipmentList',db.equipment,x=>item(x.name,`${x.kind} · ${x.date} · ${x.vendor} · ${x.days||0} روز`,x.amount,['equipment',x.id]));
+ const cats={};db.expenses.forEach(x=>cats[x.category]=(cats[x.category]||0)+x.amount);
+ document.getElementById('categoryReport').innerHTML=Object.keys(cats).length?Object.entries(cats).map(([k,v])=>item(k,'جمع هزینه ثبت‌شده',v)).join(''):'<div class="empty">هنوز هزینه‌ای ثبت نشده است.</div>';
+ const recent=[...db.expenses.map(x=>({t:x.title,s:x.date,a:x.amount})),...db.equipment.map(x=>({t:x.name,s:x.kind+' · '+x.date,a:x.amount}))].slice(0,5);
+ list('recent',recent,x=>item(x.t,x.s,x.a));
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('section.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.page).classList.add('active')}));
+function download(name,data,type){const a=document.createElement('a');const u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+document.getElementById('backup').onclick=()=>download('karen-backup-'+today()+'.json',JSON.stringify(db,null,2),'application/json');
+document.getElementById('restoreBtn').onclick=()=>document.getElementById('restoreFile').click();
+document.getElementById('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());db={...empty,...d};save();alert('بازیابی انجام شد.')}catch(err){alert('فایل پشتیبان معتبر نیست.')}};
+document.getElementById('csv').onclick=()=>{const rows=[['عنوان','دسته‌بندی','مبلغ','تاریخ','توضیحات'],...db.expenses.map(x=>[x.title,x.category,x.amount,x.date,x.note])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('karen-expenses.csv',csv,'text/csv;charset=utf-8')};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
